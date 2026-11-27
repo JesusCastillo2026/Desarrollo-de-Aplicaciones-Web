@@ -1,0 +1,144 @@
+{
+  "capturedAt": "2026-11-27",
+  "student": "Jesús Castillo Sumire",
+  "course": "Desarrollo de Aplicaciones Web",
+  "section": "C24-D",
+  "verification": {
+    "configServer": {
+      "dev": {
+        "database": "${DB_URL:jdbc:mysql://localhost:3306/bd_categoria_dev?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}",
+        "httpStatus": 200,
+        "profile": [
+          "dev"
+        ],
+        "source": "file:../../config-repo/categoria-service-dev.yml",
+        "port": 8082
+      },
+      "prod": {
+        "database": "${DB_URL:jdbc:mysql://localhost:3306/bd_categoria_prod?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}",
+        "httpStatus": 200,
+        "profile": [
+          "prod"
+        ],
+        "source": "file:../../config-repo/categoria-service-prod.yml",
+        "port": 9092
+      },
+      "productDev": {
+        "httpStatus": 200,
+        "database": "${DB_URL:jdbc:mysql://localhost:3306/bd_producto_dev?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}",
+        "port": 8083
+      }
+    },
+    "gatewayCalls": {
+      "cliente": {
+        "status": 200,
+        "items": 1
+      },
+      "categoria": {
+        "status": 200,
+        "items": 1
+      },
+      "producto": {
+        "status": 200,
+        "items": 1
+      },
+      "pedido": {
+        "status": 200,
+        "items": 1
+      }
+    },
+    "gatewayHealth": "UP",
+    "productCircuitBreakers": {
+      "categoriaService": {
+        "failureRate": "-1.0%",
+        "slowCallRate": "-1.0%",
+        "failureRateThreshold": "50.0%",
+        "slowCallRateThreshold": "100.0%",
+        "bufferedCalls": 0,
+        "failedCalls": 0,
+        "slowCalls": 0,
+        "slowFailedCalls": 0,
+        "notPermittedCalls": 0,
+        "state": "CLOSED"
+      }
+    },
+    "pedidoRetryEvents": [
+      {
+        "retryName": "clienteLookup",
+        "type": "RETRY",
+        "creationTime": "2026-11-27T16:17:23.214906500-05:00[America/Lima]",
+        "errorMessage": "org.springframework.web.client.ResourceAccessException: I/O error on GET request for \"http://localhost:8081/api/clientes/1\": Connect to http://localhost:8081 failed: Connection refused: getsockopt",
+        "numberOfAttempts": 1
+      },
+      {
+        "retryName": "clienteLookup",
+        "type": "RETRY",
+        "creationTime": "2026-11-27T16:17:25.226305200-05:00[America/Lima]",
+        "errorMessage": "org.springframework.web.client.ResourceAccessException: I/O error on GET request for \"http://localhost:8081/api/clientes/1\": Connect to http://localhost:8081 failed: Connection refused: getsockopt",
+        "numberOfAttempts": 2
+      },
+      {
+        "retryName": "clienteLookup",
+        "type": "ERROR",
+        "creationTime": "2026-11-27T16:17:27.257807-05:00[America/Lima]",
+        "errorMessage": "org.springframework.web.client.ResourceAccessException: I/O error on GET request for \"http://localhost:8081/api/clientes/1\": Connect to http://localhost:8081 failed: Connection refused: getsockopt",
+        "numberOfAttempts": 3
+      }
+    ],
+    "pedidoBulkheads": [
+      "productoLookup"
+    ]
+  },
+  "demonstrations": {
+    "circuitBreaker": {
+      "notPermittedCalls": 1,
+      "failureRate": "100%",
+      "requests": 4,
+      "state": "OPEN",
+      "responses": [
+        503,
+        503,
+        503,
+        503
+      ],
+      "failedCalls": 3
+    },
+    "retry": {
+      "cause": "cliente-service detenido temporalmente",
+      "attempts": 3,
+      "waitDurationEachSeconds": 2,
+      "elapsedSeconds": 4.9,
+      "httpStatus": 503,
+      "eventAttempts": [
+        1,
+        2,
+        3
+      ]
+    },
+    "bulkhead": {
+      "testOrdersCreatedAndDeleted": [
+        4,
+        5
+      ],
+      "maxWaitSeconds": 1,
+      "temporaryProductDelaySeconds": 10,
+      "parallelRequests": 3,
+      "results": [
+        {
+          "httpStatus": 201,
+          "seconds": 10.7
+        },
+        {
+          "httpStatus": 201,
+          "seconds": 10.5
+        },
+        {
+          "httpStatus": 503,
+          "seconds": 1.3
+        }
+      ],
+      "maxConcurrentCalls": 2
+    }
+  },
+  "note": "Las pruebas de fallo y latencia fueron temporales. Se reiniciaron servicios, se borraron pedidos de prueba y el perfil dev queda con demora 0."
+}

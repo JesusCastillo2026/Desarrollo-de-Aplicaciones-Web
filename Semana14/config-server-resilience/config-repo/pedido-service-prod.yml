@@ -1,0 +1,50 @@
+server:
+  port: 9094
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bd_pedido_prod?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+pedido:
+  url-clientes: ${CLIENTE_URL:http://localhost:8081}
+  url-productos: ${PRODUCTO_URL:http://localhost:8083}
+resilience4j:
+  circuitbreaker:
+    instances:
+      clienteService:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+      productoPedidoService:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      clienteLookup:
+        maxAttempts: 3
+        waitDuration: 2s
+  bulkhead:
+    instances:
+      productoLookup:
+        maxConcurrentCalls: 2
+        maxWaitDuration: 1s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,circuitbreakerevents,retries,retryevents,bulkheads,bulkheadevents
