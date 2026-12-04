@@ -23,6 +23,12 @@ Portafolio de laboratorios y evaluaciones organizados por semana.
 >
 > **Entrega:** [Abrir carpeta de Evaluación 3](Semana12/Evaluaci%C3%B3n%203/)
 
+> [!IMPORTANT]
+> ## 📝 EVALUACIÓN 4 — SEMANA 16
+> Implementación integrada del sistema de pedidos de restaurante asignado a Jesús Castillo Sumire. Incluye Cliente, Plato y Pedido, bases independientes, Eureka, Spring Cloud Gateway, OpenFeign y Resilience4j con respuesta alternativa ante la caída de un servicio.
+>
+> **Entrega:** [Abrir carpeta de Evaluación 4](Semana16/Evaluaci%C3%B3n%204/)
+
 ## Contenido
 
 <table>
@@ -45,7 +51,7 @@ Portafolio de laboratorios y evaluaciones organizados por semana.
     <tr><td align="center" valign="middle"><a href="Semana13/service-discovery-gateway/README.md">Semana 13</a></td><td>Laboratorio 13</td><td>Registrar y descubrir microservicios con Eureka, centralizar las APIs mediante Spring Cloud Gateway y validar el enrutamiento REST y la persistencia independiente de cada servicio.</td></tr>
     <tr><td align="center" valign="middle"><a href="Semana14/config-server-resilience/README.md">Semana 14</a></td><td>Laboratorio 14</td><td>Centralizar la configuración de microservicios con Spring Cloud Config y aplicar tolerancia a fallos mediante Circuit Breaker, Retry y Bulkhead.</td></tr>
     <tr><td align="center" valign="middle"><a href="Semana15/README.md">Semana 15</a></td><td>Laboratorio 15</td><td>Implementar logging y monitoreo con Actuator, métricas Micrometer recolectadas en Prometheus, paneles en Grafana y trazabilidad distribuida con Micrometer Tracing y Zipkin para las llamadas entre microservicios.</td></tr>
-    <tr><td align="center" valign="middle"><a href="Semana16/">Semana 16</a></td><td>—</td><td>Carpeta preparada para incorporar futuras actividades.</td></tr>
+    <tr><td align="center" valign="middle"><a href="Semana16/README.md">Semana 16</a></td><td>Evaluación 4</td><td>Integrar los microservicios Cliente, Plato y Pedido con bases de datos independientes, registro Eureka, API Gateway, comunicación OpenFeign y tolerancia a fallos con Circuit Breaker y fallback.</td></tr>
   </tbody>
 </table>
 

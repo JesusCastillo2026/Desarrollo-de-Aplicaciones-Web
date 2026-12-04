@@ -1,0 +1,203 @@
+[
+  {
+    "name": "Eureka registry",
+    "method": "GET",
+    "path": "/eureka/apps",
+    "status": 200,
+    "body": "CLIENTE-SERVICE, PLATO-SERVICE, PEDIDO-SERVICE"
+  },
+  {
+    "name": "Gateway health",
+    "method": "GET",
+    "path": "/actuator/health",
+    "status": 200,
+    "body": "UP"
+  },
+  {
+    "name": "Crear cliente",
+    "method": "POST",
+    "path": "/api/clientes",
+    "status": 201,
+    "body": {
+      "idCliente": 3,
+      "nombres": "Jesus",
+      "apellidos": "Castillo Sumire",
+      "numeroDocumento": "EV4-84f6b6c5",
+      "correo": "ev4-84f6b6c5@example.test",
+      "activo": true
+    }
+  },
+  {
+    "name": "Consultar cliente",
+    "method": "GET",
+    "path": "/api/clientes/3",
+    "status": 200,
+    "body": {
+      "idCliente": 3,
+      "nombres": "Jesus",
+      "apellidos": "Castillo Sumire",
+      "numeroDocumento": "EV4-84f6b6c5",
+      "correo": "ev4-84f6b6c5@example.test",
+      "activo": true
+    }
+  },
+  {
+    "name": "Actualizar cliente",
+    "method": "PUT",
+    "path": "/api/clientes/3",
+    "status": 200,
+    "body": {
+      "idCliente": 3,
+      "nombres": "Jesus José",
+      "apellidos": "Castillo Sumire",
+      "numeroDocumento": "EV4-84f6b6c5",
+      "correo": "ev4-84f6b6c5@example.test",
+      "activo": true
+    }
+  },
+  {
+    "name": "Validar cliente invalido",
+    "method": "POST",
+    "path": "/api/clientes",
+    "status": 400,
+    "body": {
+      "fechaHora": "2026-12-04T07:12:33.7668504-05:00",
+      "estado": 400,
+      "error": "Bad Request",
+      "mensaje": "apellidos: no debe estar vacío; numeroDocumento: no debe estar vacío; correo: debe ser una dirección de correo electrónico con formato correcto; nombres: no debe estar vacío",
+      "ruta": "/api/clientes"
+    }
+  },
+  {
+    "name": "Crear plato",
+    "method": "POST",
+    "path": "/api/platos",
+    "status": 201,
+    "body": {
+      "idPlato": 4,
+      "codigo": "EV4-84F6B6C5",
+      "nombre": "Lomo saltado",
+      "descripcion": "Plato de prueba",
+      "precio": 49.0,
+      "disponible": true
+    }
+  },
+  {
+    "name": "Actualizar plato",
+    "method": "PUT",
+    "path": "/api/platos/4",
+    "status": 200,
+    "body": {
+      "idPlato": 4,
+      "codigo": "EV4-84F6B6C5",
+      "nombre": "Lomo saltado",
+      "descripcion": "Actualizado",
+      "precio": 50.0,
+      "disponible": true
+    }
+  },
+  {
+    "name": "Listar platos",
+    "method": "GET",
+    "path": "/api/platos",
+    "status": 200,
+    "body": {
+      "idPlato": 4,
+      "codigo": "EV4-84F6B6C5",
+      "nombre": "Lomo saltado",
+      "descripcion": "Actualizado",
+      "precio": 50.0,
+      "disponible": true
+    }
+  },
+  {
+    "name": "Crear pedido con consulta Feign",
+    "method": "POST",
+    "path": "/api/pedidos",
+    "status": 201,
+    "body": {
+      "idPedido": 3,
+      "fecha": "2026-12-04T07:12:33.8271996",
+      "idCliente": 3,
+      "total": 100.0,
+      "estado": "REGISTRADO",
+      "detalles": [
+        {
+          "idDetalle": 5,
+          "idPlato": 4,
+          "nombrePlato": "Lomo saltado",
+          "cantidad": 2,
+          "precioUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "Consultar pedido",
+    "method": "GET",
+    "path": "/api/pedidos/3",
+    "status": 200,
+    "body": {
+      "idPedido": 3,
+      "fecha": "2026-12-04T07:12:33.8272",
+      "idCliente": 3,
+      "total": 100.0,
+      "estado": "REGISTRADO",
+      "detalles": [
+        {
+          "idDetalle": 5,
+          "idPlato": 4,
+          "nombrePlato": "Lomo saltado",
+          "cantidad": 2,
+          "precioUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "Actualizar pedido y recalcular",
+    "method": "PUT",
+    "path": "/api/pedidos/3",
+    "status": 200,
+    "body": {
+      "idPedido": 3,
+      "fecha": "2026-12-04T07:12:33.8272",
+      "idCliente": 3,
+      "total": 150.0,
+      "estado": "EN_PREPARACION",
+      "detalles": [
+        {
+          "idDetalle": 6,
+          "idPlato": 4,
+          "nombrePlato": "Lomo saltado",
+          "cantidad": 3,
+          "precioUnitario": 50.0,
+          "subtotal": 150.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "Eliminar pedido",
+    "method": "DELETE",
+    "path": "/api/pedidos/3",
+    "status": 204,
+    "body": null
+  },
+  {
+    "name": "Eliminar plato",
+    "method": "DELETE",
+    "path": "/api/platos/4",
+    "status": 204,
+    "body": null
+  },
+  {
+    "name": "Eliminar cliente",
+    "method": "DELETE",
+    "path": "/api/clientes/3",
+    "status": 204,
+    "body": null
+  }
+]

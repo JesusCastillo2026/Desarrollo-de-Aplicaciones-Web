@@ -1,0 +1,36 @@
+{
+  "info": {
+    "_postman_id": "5673f68a-b6b6-49db-b727-04c122f50404",
+    "name": "Evaluación 04 - Circuit Breaker y fallback",
+    "description": "Prueba negativa independiente. Primero detén Cliente y confirma que haya desaparecido del registro Eureka; después ejecuta el POST. Se espera HTTP 503 con una respuesta legible del fallback de Resilience4j. Vuelve a iniciar Cliente al terminar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Crear pedido con Cliente no disponible",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idCliente\": 1,\n  \"estado\": \"REGISTRADO\",\n  \"detalles\": [\n    { \"idPlato\": 1, \"cantidad\": 1 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/pedidos"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Circuit Breaker responde HTTP 503', () => pm.response.to.have.status(503));",
+            "pm.test('La respuesta confirma el fallback', () => pm.expect(pm.response.json().mensaje).to.include('fallback'));",
+            "pm.test('El sistema devuelve una respuesta JSON controlada', () => pm.expect(pm.response.json().ruta).to.eql('/api/pedidos'));"
+          ]
+        }
+      }]
+    }
+  ]
+}

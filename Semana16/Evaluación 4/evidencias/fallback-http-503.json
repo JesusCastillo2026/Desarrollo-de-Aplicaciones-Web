@@ -1,0 +1,9 @@
+{
+  "http": 503,
+  "fechaHora": "2026-12-04T06:57:34.4934977-05:00",
+  "estado": 503,
+  "error": "Service Unavailable",
+  "mensaje": "El servicio Cliente no está disponible; Circuit Breaker ejecutó el fallback.",
+  "ruta": "/api/pedidos",
+  "condicion": "Servicio Cliente detenido durante la prueba local; el servicio Pedido y el Gateway permanecieron activos."
+}

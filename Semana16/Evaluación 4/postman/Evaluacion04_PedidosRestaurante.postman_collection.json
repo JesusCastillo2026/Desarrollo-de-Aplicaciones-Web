@@ -1,0 +1,131 @@
+{
+  "info": {
+    "_postman_id": "b973f3a3-2e0d-4d0f-8d32-2a047004ea04",
+    "name": "Evaluación 04 - Pedidos de restaurante",
+    "description": "Pruebas funcionales a través de API Gateway: Eureka, CRUD de Cliente y Plato, pedidos integrados con OpenFeign, validación y respuestas HTTP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "clienteId", "value": "" },
+    { "key": "platoId", "value": "" },
+    { "key": "pedidoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1 - Eureka y Gateway",
+      "item": [
+        {
+          "name": "Salud del Gateway",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/actuator/health" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Gateway responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Gateway está UP', () => pm.expect(pm.response.json().status).to.eql('UP')); "] } }]
+        },
+        {
+          "name": "Panel Eureka - lista de aplicaciones",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "http://localhost:8761/eureka/apps" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Eureka responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Eureka expone el registro', () => pm.expect(pm.response.text()).to.include('CLIENTE-SERVICE'));", "pm.test('Eureka registra Plato y Pedido', () => { const t=pm.response.text(); pm.expect(t).to.include('PLATO-SERVICE'); pm.expect(t).to.include('PEDIDO-SERVICE'); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "2 - CRUD Cliente por Gateway",
+      "item": [
+        {
+          "name": "Crear cliente",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombres\": \"Jesús\",\n  \"apellidos\": \"Castillo Sumire\",\n  \"numeroDocumento\": \"EV04-CLI-001\",\n  \"correo\": \"jesus.castillo.ev04@example.test\",\n  \"activo\": true\n}" }, "url": "{{baseUrl}}/api/clientes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cliente creado con HTTP 201', () => pm.response.to.have.status(201));", "const data=pm.response.json(); pm.collectionVariables.set('clienteId', data.idCliente);", "pm.test('La respuesta contiene un ID', () => pm.expect(data.idCliente).to.be.a('number')); "] } }]
+        },
+        {
+          "name": "Listar clientes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Listado responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('El resultado es una lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Consultar cliente creado",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Consulta de cliente responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Devuelve el mismo ID', () => pm.expect(pm.response.json().idCliente).to.eql(Number(pm.collectionVariables.get('clienteId'))));"] } }]
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombres\": \"Jesús José\",\n  \"apellidos\": \"Castillo Sumire\",\n  \"numeroDocumento\": \"EV04-CLI-001\",\n  \"correo\": \"jesus.castillo.ev04@example.test\",\n  \"activo\": true\n}" }, "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualización responde HTTP 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Validar datos de cliente - esperado 400",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombres\": \"\",\n  \"apellidos\": \"\",\n  \"numeroDocumento\": \"\",\n  \"correo\": \"correo-invalido\"\n}" }, "url": "{{baseUrl}}/api/clientes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('DTO inválido responde HTTP 400', () => pm.response.to.have.status(400));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "3 - CRUD Plato por Gateway",
+      "item": [
+        {
+          "name": "Crear plato",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"EV04-PL-001\",\n  \"nombre\": \"Lomo saltado\",\n  \"descripcion\": \"Plato de prueba de Evaluación 4\",\n  \"precio\": 49.00,\n  \"disponible\": true\n}" }, "url": "{{baseUrl}}/api/platos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Plato creado con HTTP 201', () => pm.response.to.have.status(201));", "const data=pm.response.json(); pm.collectionVariables.set('platoId', data.idPlato);", "pm.test('La respuesta contiene un ID', () => pm.expect(data.idPlato).to.be.a('number')); "] } }]
+        },
+        {
+          "name": "Listar platos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/platos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Listado responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('El resultado es una lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Consultar plato creado",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/platos/{{platoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Consulta de plato responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Devuelve el mismo ID', () => pm.expect(pm.response.json().idPlato).to.eql(Number(pm.collectionVariables.get('platoId'))));"] } }]
+        },
+        {
+          "name": "Actualizar plato",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"EV04-PL-001\",\n  \"nombre\": \"Lomo saltado de prueba\",\n  \"descripcion\": \"Plato actualizado\",\n  \"precio\": 50.00,\n  \"disponible\": true\n}" }, "url": "{{baseUrl}}/api/platos/{{platoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualización responde HTTP 200', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "4 - Pedido, OpenFeign y cálculo",
+      "item": [
+        {
+          "name": "Crear pedido consultando Cliente y Plato",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"estado\": \"REGISTRADO\",\n  \"detalles\": [\n    { \"idPlato\": {{platoId}}, \"cantidad\": 2 }\n  ]\n}" }, "url": "{{baseUrl}}/api/pedidos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Pedido creado con HTTP 201', () => pm.response.to.have.status(201));", "const data=pm.response.json(); pm.collectionVariables.set('pedidoId', data.idPedido);", "pm.test('Pedido contiene detalle y precio obtenido por Feign', () => { pm.expect(data.detalles).to.have.length(1); pm.expect(Number(data.total)).to.eql(98); });"] } }]
+        },
+        {
+          "name": "Listar pedidos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Listado responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('El resultado es una lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Consultar pedido creado",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Consulta responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Devuelve el pedido solicitado', () => pm.expect(pm.response.json().idPedido).to.eql(Number(pm.collectionVariables.get('pedidoId'))));"] } }]
+        },
+        {
+          "name": "Actualizar pedido y recalcular total",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"estado\": \"EN_PREPARACION\",\n  \"detalles\": [\n    { \"idPlato\": {{platoId}}, \"cantidad\": 3 }\n  ]\n}" }, "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualización responde HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Se recalcula el total del pedido', () => pm.expect(Number(pm.response.json().total)).to.eql(150));"] } }]
+        },
+        {
+          "name": "Eliminar pedido",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Eliminación responde HTTP 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "5 - Limpieza de datos de prueba",
+      "item": [
+        {
+          "name": "Eliminar plato de prueba",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/platos/{{platoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Plato eliminado con HTTP 204', () => pm.response.to.have.status(204));"] } }]
+        },
+        {
+          "name": "Eliminar cliente de prueba",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cliente eliminado con HTTP 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    }
+  ]
+}

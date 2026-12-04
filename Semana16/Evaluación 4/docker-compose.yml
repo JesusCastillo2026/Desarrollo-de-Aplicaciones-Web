@@ -1,0 +1,88 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: bd_cliente
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/create-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+      - ./database/init-user.sh:/docker-entrypoint-initdb.d/02-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  eureka-server:
+    build:
+      context: .
+      args: { MODULE: eureka-server, APP_JAR: eureka-server-1.0.0-SNAPSHOT.jar }
+    environment: { EUREKA_PORT: 8761 }
+    ports: ["8761:8761"]
+    restart: unless-stopped
+  cliente-service:
+    build:
+      context: .
+      args: { MODULE: cliente-service, APP_JAR: cliente-service-1.0.0-SNAPSHOT.jar }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8081
+      DB_URL: jdbc:mysql://mysql:3306/bd_cliente?useSSL=false&serverTimezone=UTC
+      DB_USERNAME: restaurant_user
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD in .env}
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    restart: unless-stopped
+  plato-service:
+    build:
+      context: .
+      args: { MODULE: plato-service, APP_JAR: plato-service-1.0.0-SNAPSHOT.jar }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8082
+      DB_URL: jdbc:mysql://mysql:3306/bd_plato?useSSL=false&serverTimezone=UTC
+      DB_USERNAME: restaurant_user
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD in .env}
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    restart: unless-stopped
+  pedido-service:
+    build:
+      context: .
+      args: { MODULE: pedido-service, APP_JAR: pedido-service-1.0.0-SNAPSHOT.jar }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8083
+      DB_URL: jdbc:mysql://mysql:3306/bd_pedido?useSSL=false&serverTimezone=UTC
+      DB_USERNAME: restaurant_user
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD in .env}
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    restart: unless-stopped
+  api-gateway:
+    build:
+      context: .
+      args: { MODULE: api-gateway, APP_JAR: api-gateway-1.0.0-SNAPSHOT.jar }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      GATEWAY_PORT: 8080
+      EUREKA_DEFAULT_ZONE: http://eureka-server:8761/eureka/
+    ports: ["8080:8080"]
+    depends_on:
+      eureka-server: { condition: service_started }
+      cliente-service: { condition: service_started }
+      plato-service: { condition: service_started }
+      pedido-service: { condition: service_started }
+    restart: unless-stopped
+volumes:
+  mysql_data:
+
